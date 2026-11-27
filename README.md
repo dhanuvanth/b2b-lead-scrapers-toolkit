@@ -14,7 +14,10 @@ Extract industrial suppliers, commercial real estate listings, and businesses fo
 
 ## Import an n8n workflow
 
-1. Open a workflow link below and copy its raw URL after publishing, or download the JSON from this checkout.
+1. Copy any direct raw URL below (or open the workflow file and download the JSON):
+   - **ThomasNet B2B Supplier Leads (`n8n` JSON):** `https://raw.githubusercontent.com/dhanuvanth/b2b-lead-scrapers-toolkit/main/n8n-workflows/thomasnet-b2b-supplier-leads.json`
+   - **LoopNet Commercial Real Estate Leads (`n8n` JSON):** `https://raw.githubusercontent.com/dhanuvanth/b2b-lead-scrapers-toolkit/main/n8n-workflows/loopnet-commercial-real-estate-leads.json`
+   - **BizBuySell M&A Acquisition Deals (`n8n` JSON):** `https://raw.githubusercontent.com/dhanuvanth/b2b-lead-scrapers-toolkit/main/n8n-workflows/bizbuysell-acquisition-deals.json`
 2. In the n8n workflow editor, use **… → Import from URL** and paste the raw URL, or use **Import from File** and select the local JSON.
 3. Make `APIFY_API_TOKEN` available to the n8n process, including its worker if you use one. If your deployment blocks environment expressions, remove the inline Authorization header from the HTTP Request node and select an n8n Header Auth credential with the header name `Authorization` and value `Bearer YOUR_APIFY_API_TOKEN`.
 4. Edit **Set Search Parameters**, run **Manual Trigger**, and inspect the final node output before connecting a destination.
