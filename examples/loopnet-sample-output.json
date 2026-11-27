@@ -1,0 +1,28 @@
+[
+  {
+    "listingId": "32001841",
+    "propertyTitle": "Trinity Industrial Center",
+    "listingUrl": "https://www.loopnet.com/Listing/32001841/",
+    "subtitle": "Warehouse for sale",
+    "address": "8200 Fabrication Way",
+    "city": "Dallas",
+    "state": "TX",
+    "zipCode": "75241",
+    "price": "$2,400,000",
+    "capRate": "6.5%",
+    "buildingSize": "24,000 SF",
+    "lotSize": "2.10 AC",
+    "propertyType": "Industrial",
+    "propertySubtype": "Warehouse",
+    "brokerName": "Morgan Blake",
+    "brokerCompany": "Trinity Commercial Advisors",
+    "brokerPhone": "214-555-0175",
+    "listingType": "for-sale",
+    "pricePerSf": "$100.00",
+    "occupancy": "100%",
+    "zoning": "Industrial",
+    "description": "Single-tenant warehouse with dock-high loading.",
+    "imageUrl": "https://images.example/trinity-industrial.jpg",
+    "scrapedAt": "2026-11-20T15:00:00.000Z"
+  }
+]

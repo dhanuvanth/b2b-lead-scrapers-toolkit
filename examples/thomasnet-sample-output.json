@@ -1,0 +1,37 @@
+[
+  {
+    "supplierId": "100184",
+    "companyName": "Cedar Bend Precision",
+    "profileUrl": "https://www.thomasnet.com/suppliers/example/100184",
+    "website": "https://cedarbend.example",
+    "phone": "512-555-0142",
+    "address": "4100 Foundry Drive",
+    "city": "Austin",
+    "state": "TX",
+    "stateName": "Texas",
+    "zipCode": "78744",
+    "country": "USA",
+    "annualRevenue": "$10 - 24.9 Mil",
+    "employeeCount": "50-99",
+    "yearFounded": 2004,
+    "supplierType": [
+      "Custom Manufacturer"
+    ],
+    "tier": "Premium",
+    "primaryCategory": "CNC Machining",
+    "description": "Precision milling and turning for industrial customers.",
+    "certifications": [
+      "ISO 9001:2015"
+    ],
+    "capabilities": [
+      "CNC Milling",
+      "CNC Turning"
+    ],
+    "categories": [
+      "Machining"
+    ],
+    "isClaimed": true,
+    "xometryVerified": true,
+    "scrapedAt": "2026-11-20T15:00:00.000Z"
+  }
+]

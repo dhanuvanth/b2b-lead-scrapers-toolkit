@@ -1,0 +1,21 @@
+[
+  {
+    "listingId": "2400184",
+    "title": "Established HVAC Service Business",
+    "askingPrice": "$850,000",
+    "cashFlow": "$240,000",
+    "grossRevenue": "$1,100,000",
+    "ebitda": "$210,000",
+    "location": "Plano, TX",
+    "state": "TX",
+    "industry": "HVAC",
+    "description": "Residential and light commercial maintenance with recurring service agreements.",
+    "brokerName": "Riley Chen",
+    "brokerCompany": "Lone Star Business Advisors",
+    "brokerPhone": "972-555-0148",
+    "brokerProfileUrl": "https://www.bizbuysell.com/business-broker/example/",
+    "listingUrl": "https://www.bizbuysell.com/business-opportunity/established-hvac-service-business/2400184/",
+    "imageUrl": "https://images.example/hvac-service.jpg",
+    "scrapedAt": "2026-11-20T15:00:00.000Z"
+  }
+]

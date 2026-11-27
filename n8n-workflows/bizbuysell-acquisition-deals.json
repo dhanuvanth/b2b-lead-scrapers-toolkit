@@ -1,0 +1,121 @@
+{
+  "name": "BizBuySell Acquisition Deals",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a0000000-0000-4000-8000-000000000020",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"searchUrlsOrLocations\": [\n    \"california\",\n    \"texas\"\n  ],\n  \"keyword\": \"hvac\",\n  \"fetchListingDetails\": true,\n  \"maxItems\": 25\n}",
+        "options": {}
+      },
+      "id": "a0000000-0000-4000-8000-000000000021",
+      "name": "Set Search Parameters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/kullet_nunu~bizbuysell-scraper/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.APIFY_API_TOKEN}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 310000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "a0000000-0000-4000-8000-000000000022",
+      "name": "Run BizBuySell Scraper (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function amount(value) {\n  if (typeof value === 'number') return value;\n  if (typeof value !== 'string') return NaN;\n  const valueText = value.trim().replace(/^\\$\\s*/, '');\n  if (!/^-?(?:\\d+|\\d{1,3}(?:,\\d{3})+)(?:\\.\\d+)?$/.test(valueText)) return NaN;\n  return Number(valueText.replace(/,/g, ''));\n}\nreturn $input.all().map(({json: deal}) => {\n  const price = amount(deal.askingPrice);\n  const cashFlow = amount(deal.cashFlow);\n  const multiple = price > 0 && cashFlow > 0 ? price / cashFlow : NaN;\n  return {json: {...deal,\n    cashFlowMultiple: Number.isFinite(multiple) ? Math.round(multiple * 100) / 100 : null,\n    meetsMultipleScreen: Number.isFinite(multiple) ? multiple <= 4 : null,\n  }};\n});"
+      },
+      "id": "a0000000-0000-4000-8000-000000000023",
+      "name": "Calculate and Screen Cash Flow Multiple",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Search Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Search Parameters": {
+      "main": [
+        [
+          {
+            "node": "Run BizBuySell Scraper (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run BizBuySell Scraper (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Calculate and Screen Cash Flow Multiple",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "versionId": "a0000000-0000-4000-8000-000000000029"
+}

@@ -1,0 +1,145 @@
+{
+  "name": "ThomasNet B2B Supplier Leads",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a0000000-0000-4000-8000-000000000000",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"searchQuery\": \"cnc machining\",\n  \"location\": \"Texas\",\n  \"locationMode\": \"located\",\n  \"maxItems\": 25\n}",
+        "options": {}
+      },
+      "id": "a0000000-0000-4000-8000-000000000001",
+      "name": "Set Search Parameters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/kullet_nunu~thomasnet-scraper/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.APIFY_API_TOKEN}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 310000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "a0000000-0000-4000-8000-000000000002",
+      "name": "Run ThomasNet Scraper (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const clean = value => typeof value === 'string' ? value.trim() : '';\nreturn $input.all().flatMap(({json: supplier}) => {\n  const website = clean(supplier.website);\n  const phone = clean(supplier.phone);\n  if (!website && !phone) return [];\n  const verified = supplier.xometryVerified === true;\n  const leadScore = (website ? 30 : 0) + (phone ? 30 : 0)\n    + (verified ? 30 : 0) + (supplier.isClaimed === true ? 10 : 0);\n  return [{json: {...supplier, website, phone, verified, leadScore}}];\n}).sort((a, b) => b.json.leadScore - a.json.leadScore);"
+      },
+      "id": "a0000000-0000-4000-8000-000000000003",
+      "name": "Filter High-Value Verified Suppliers",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(({json: supplier}) => ({json: {\n  source: 'ThomasNet',\n  sourceId: supplier.supplierId,\n  companyName: supplier.companyName,\n  website: supplier.website,\n  phone: supplier.phone,\n  city: supplier.city,\n  state: supplier.state,\n  category: supplier.primaryCategory,\n  sourceUrl: supplier.profileUrl,\n  verified: supplier.verified,\n  leadScore: supplier.leadScore,\n}}));"
+      },
+      "id": "a0000000-0000-4000-8000-000000000004",
+      "name": "Format CRM / Outreach Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Search Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Search Parameters": {
+      "main": [
+        [
+          {
+            "node": "Run ThomasNet Scraper (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run ThomasNet Scraper (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Filter High-Value Verified Suppliers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter High-Value Verified Suppliers": {
+      "main": [
+        [
+          {
+            "node": "Format CRM / Outreach Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "versionId": "a0000000-0000-4000-8000-000000000009"
+}

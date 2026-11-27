@@ -1,0 +1,13 @@
+{
+  "name": "b2b-leads-toolkit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "optionalDependencies": {
+    "apify-client": "^2.0.0"
+  }
+}

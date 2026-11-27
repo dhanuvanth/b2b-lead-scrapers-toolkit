@@ -1,0 +1,121 @@
+{
+  "name": "LoopNet Commercial Real Estate Leads",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a0000000-0000-4000-8000-000000000010",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"location\": \"Texas\",\n  \"propertyType\": \"industrial\",\n  \"listingType\": \"for-sale\",\n  \"includeDetails\": true,\n  \"maxItems\": 25\n}",
+        "options": {}
+      },
+      "id": "a0000000-0000-4000-8000-000000000011",
+      "name": "Set Search Parameters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/kullet_nunu~loopnet-scraper/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.APIFY_API_TOKEN}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 310000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "a0000000-0000-4000-8000-000000000012",
+      "name": "Run LoopNet Scraper (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(({json: listing}) => {\n  const raw = listing.capRate;\n  const value = typeof raw === 'number' ? raw\n    : typeof raw === 'string' && /^\\d+(\\.\\d+)?\\s*%?$/.test(raw.trim())\n      ? Number(raw.trim().replace('%', '')) : NaN;\n  const capRatePercent = Number.isFinite(value) && value >= 0 ? value : null;\n  return {json: {...listing, capRatePercent,\n    meetsCapRateScreen: capRatePercent === null ? null : capRatePercent >= 6,\n    broker: {name: listing.brokerName ?? null,\n      company: listing.brokerCompany ?? null, phone: listing.brokerPhone ?? null},\n  }};\n});"
+      },
+      "id": "a0000000-0000-4000-8000-000000000013",
+      "name": "Screen CRE Deals and Extract Broker",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Search Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Search Parameters": {
+      "main": [
+        [
+          {
+            "node": "Run LoopNet Scraper (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run LoopNet Scraper (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Screen CRE Deals and Extract Broker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "versionId": "a0000000-0000-4000-8000-000000000019"
+}
